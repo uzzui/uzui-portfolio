@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Esqueleto linear do som</title>
-<meta name="description" content="Página única que explica, com a matemática por trás e imagens para quem não a conhece, como um osciloscópio feito sob medida transforma o som do NVK Dub EP em geometria: amostragem, as leituras sweep, x–y e 3D, filtros de graves, médios e agudos, aproximação linear por mínimos quadrados e quantização com controles deslizantes, todas as formas de preenchimento e uma grade de exemplos ao longo do tempo. Fundo azul-petróleo escuro com cores chapadas, entre ensaio visual de arte generativa e aula ilustrada.">
+<title>Osciloscópio · o esqueleto linear do som</title>
+<meta name="description" content="Osciloscópio: uma ideia de uzui para deixar o som desenhar a própria forma. Amostragem, as leituras sweep, x–y e 3D, graves, médios e agudos, aproximação linear e quantização, as regras de preenchimento e o tempo pondo tudo em movimento, em palavras, imagens e fórmulas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -122,7 +122,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 
 <nav aria-label="Seções">
   <div class="wrap">
-    <b>NVK Dub EP</b>
+    <b>osciloscópio</b>
     <div class="scroll">
       <a href="#sinal">Sinal</a><a href="#leituras">Sweep, x–y, 3D</a><a href="#bandas">Bandas</a>
       <a href="#aproximacao">Aproximação</a><a href="#quantizacao">Quantização</a><a href="#forma">Forma</a>
@@ -134,12 +134,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 
 <header class="wrap hero">
   <div>
-    <p class="ep">NVK Dub EP</p>
-    <h1>O esqueleto linear da música</h1>
-    <p class="lede">Um osciloscópio feito para este disco lê cada instante das faixas, desenha a forma do som e a reduz a poucas linhas retas. Cada passo é uma operação matemática precisa, e cada uma aparece aqui duas vezes: em palavras, com imagens, e em fórmulas, para quem quiser conferir.</p>
+    <p class="ep">osciloscópio</p>
+    <h1>O esqueleto linear do som</h1>
+    <p class="lede">A ideia é não ilustrar o som, e sim deixar que ele se desenhe. Um osciloscópio transforma cada instante em um ponto; o ponto anda e deixa uma linha. Essa linha é reduzida a poucas retas e então ganha cor, grade e volume, sempre presa ao que se ouve. Nada é animado à mão: cada passo é uma operação matemática precisa, e aparece aqui duas vezes, em palavras e imagens, e em fórmulas, para quem quiser conferir.</p>
     <div class="meta">
-      <div><strong>Visuais e ferramenta</strong>uzui</div>
-      <div><strong>Música</strong>NVK</div>
+      <div><strong>Ideia e ferramenta</strong>uzui</div>
+      <div><strong>Entrada</strong>qualquer som em dois canais</div>
       <div><strong>Feito com</strong>Python, numpy e uma mesa de som</div>
     </div>
   </div>
@@ -152,7 +152,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
     <div class="txt">
       <h2>Todo som é uma linha que sobe e desce</h2>
       <p class="lede">O alto-falante empurra e puxa o ar milhares de vezes por segundo. Gravado, esse movimento vira uma lista de números: 44 100 por segundo, em cada canal.</p>
-      <p class="muted">Desenhando esses números no tempo aparece a onda. Aqui são 40 milésimos de segundo de Electro Dub: o grave faz as ondulações largas, os agudos o tremido por cima.</p>
+      <p class="muted">Desenhando esses números no tempo aparece a onda. Aqui são 40 milésimos de segundo de uma música: o grave faz as ondulações largas, os agudos o tremido por cima.</p>
     </div>
     <div>
       <figure><img class="fig" src="img/s1-onda.webp" width="1600" height="800" alt="Forma de onda clara sobre fundo azul-petróleo, com ondulações largas e um tremido fino por cima"></figure>
@@ -171,7 +171,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 <section class="band" id="leituras">
   <div class="wrap">
     <h2>Três jeitos de ler o mesmo sinal: sweep, x–y e 3D</h2>
-    <p class="lede" style="margin-top:20px">A diferença entre os modos é a pergunta que se faz a cada ponto: onde ele vai parar na tela. Em cima, um tom puro (dois senos, um em cada canal), para ver a regra funcionando. Embaixo, o mesmo instante de Electro Dub.</p>
+    <p class="lede" style="margin-top:20px">A diferença entre os modos é a pergunta que se faz a cada ponto: onde ele vai parar na tela. Em cima, um tom puro (dois senos, um em cada canal), para ver a regra funcionando. Embaixo, o mesmo instante de uma música.</p>
     <div class="modes" id="modes"></div>
     <div class="duo">
       <div class="plain"><h3>Em palavras</h3>
@@ -305,7 +305,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 <section class="band" id="forma">
   <div class="wrap">
     <h2>A forma ganha corpo</h2>
-    <p class="lede" style="margin-top:20px">O esqueleto é um polígono. Daqui em diante, cada preenchimento é uma regra para pintar a partir dele: dividir em triângulos, repetir em escala, prender a uma grade fixa, levantar em relevo. As 22 regras do programa, todas no mesmo instante de Electro Dub.</p>
+    <p class="lede" style="margin-top:20px">O esqueleto é um polígono. Daqui em diante, cada preenchimento é uma regra para pintar a partir dele: dividir em triângulos, repetir em escala, prender a uma grade fixa, levantar em relevo. As 22 regras do programa, todas no mesmo instante de som.</p>
     <div class="forms" id="forms"></div>
   </div>
 </section>
@@ -335,7 +335,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
 
 <footer>
   <div class="wrap">
-    <span>NVK Dub EP · visuais e ferramenta por uzui</span>
+    <span>osciloscópio · ideia e ferramenta por uzui</span>
     <a href="https://www.instagram.com/uzui__/">@uzui__</a>
   </div>
 </footer>
@@ -355,7 +355,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-bet
   document.getElementById('modes').innerHTML = modes.map((m) =>
     `<div><h3>${m.t}</h3><p>${m.f} · ${m.d}</p>` +
     `<figure><img class="fig" src="img/m-${m.k}-tom.webp" width="640" height="640" alt="${m.t} de um tom puro" loading="lazy"><figcaption>tom puro</figcaption></figure>` +
-    `<figure><img class="fig" src="img/m-${m.k}-mus.webp" width="640" height="640" alt="${m.t} de Electro Dub" loading="lazy"><figcaption>música</figcaption></figure></div>`).join('');
+    `<figure><img class="fig" src="img/m-${m.k}-mus.webp" width="640" height="640" alt="${m.t} de uma música" loading="lazy"><figcaption>música</figcaption></figure></div>`).join('');
 
   // aproximação
   const counts = [89, 69, 54, 42, 32, 25, 19, 15, 12, 9, 7];

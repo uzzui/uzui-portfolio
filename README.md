@@ -1,7 +1,7 @@
-# novak · osciloscópio — página
+# osciloscópio — página
 
-Página única (HTML estático) que explica o osciloscópio feito para o **NVK Dub EP**:
-amostragem, as leituras sweep, x–y e 3D, a separação em graves/médios/agudos,
+Página única (HTML estático) sobre a ideia por trás do **osciloscópio** de uzui:
+deixar o som desenhar a própria forma. Passo a passo: amostragem, as leituras sweep, x–y e 3D, a separação em graves/médios/agudos,
 a aproximação linear, a quantização, as formas de preenchimento e uma galeria de
 estados congelados. Por [uzui](https://www.instagram.com/uzui__/).
 
