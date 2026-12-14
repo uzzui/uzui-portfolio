@@ -4,7 +4,7 @@ Site estático (HTML, CSS e um pouco de JavaScript, sem build). A página inicia
 lista os projetos; cada projeto tem a própria pasta em `projetos/`.
 
 ```
-index.html                 início: apresentação, projetos, sobre
+index.html                 início: apresentação e projetos
 projetos/
   osciloscopio/            01 · Osciloscópio — o esqueleto linear do som
     index.html             a página do projeto

@@ -47,14 +47,6 @@ header.top nav a:hover,header.top nav a:focus-visible{color:var(--ink)}
 .project:hover h2,.project:focus-visible h2{color:var(--accent)}
 .project:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
 
-/* sobre */
-.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,4vw,64px);padding-block:clamp(40px,6vw,88px);border-top:1px solid var(--line)}
-.about h2{margin:0;font-size:14px;font-weight:500;color:var(--mute)}
-.about p{font-size:clamp(18px,1.8vw,22px);color:var(--soft);max-width:44ch}
-.about p+p{margin-top:16px}
-.about .links{display:flex;gap:24px;margin-top:28px;font-size:16px}
-.about .links a{text-decoration-color:var(--accent);text-underline-offset:4px}
-@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}}
 
 footer{border-top:1px solid var(--line);padding-block:22px;font-size:14px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.project .media img,.project .media video{transition:none}}
@@ -64,7 +56,7 @@ footer{border-top:1px solid var(--line);padding-block:22px;font-size:14px;color:
 
 <header class="top wrap">
   <a class="name" href="./">uzui</a>
-  <nav aria-label="Seções"><a href="#projetos">projetos</a><a href="#sobre">sobre</a><a href="https://www.instagram.com/uzui__/">instagram</a></nav>
+  <nav aria-label="Seções"><a href="#projetos">projetos</a><a href="https://www.instagram.com/uzui__/">instagram</a></nav>
 </header>
 
 <main>
@@ -95,14 +87,6 @@ footer{border-top:1px solid var(--line);padding-block:22px;font-size:14px;color:
     </div>
   </section>
 
-  <section class="wrap about" id="sobre">
-    <h2>sobre</h2>
-    <div>
-      <p>uzui é artista visual. Trabalha com regras em vez de desenhos: escreve o processo, e a imagem é o que sobra dele.</p>
-      <p>Os projetos costumam virar ferramentas, para serem usadas de novo em capas, vídeos e projeções.</p>
-      <div class="links"><a href="https://www.instagram.com/uzui__/">@uzui__</a></div>
-    </div>
-  </section>
 </main>
 
 <footer><div class="wrap">© 2026 uzui</div></footer>
