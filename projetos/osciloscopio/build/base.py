@@ -3,7 +3,7 @@ import json, os, re, sys, subprocess
 from dataclasses import replace
 HERE = os.path.dirname(os.path.abspath(__file__))
 # o repositório do osciloscópio (código, estados, músicas): OSCILO_ROOT ou, por padrão, a pasta ao lado
-ROOT = os.path.abspath(os.environ.get("OSCILO_ROOT") or os.path.join(HERE, "..", "..", "novak-osciloscopio"))
+ROOT = os.path.abspath(os.environ.get("OSCILO_ROOT") or os.path.join(HERE, "..", "..", "..", "..", "novak-osciloscopio"))
 PAGE = os.path.abspath(os.path.join(HERE, ".."))
 sys.path.insert(0, ROOT)
 import matplotlib

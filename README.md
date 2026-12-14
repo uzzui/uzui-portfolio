@@ -1,44 +1,43 @@
-# osciloscópio — página
+# uzui — portfólio
 
-Página única (HTML estático) sobre a ideia por trás do **osciloscópio** de uzui:
-deixar o som desenhar a própria forma. Passo a passo: amostragem, as leituras sweep, x–y e 3D, a separação em graves/médios/agudos,
-a aproximação linear, a quantização, as formas de preenchimento e uma galeria de
-estados congelados. Por [uzui](https://www.instagram.com/uzui__/).
+Site estático (HTML, CSS e um pouco de JavaScript, sem build). A página inicial
+lista os projetos; cada projeto tem a própria pasta em `projetos/`.
 
-O código do osciloscópio está no repositório `novak-osciloscopio`; as imagens em
-`img/` e os vídeos em `vid/` (sem áudio) foram gerados com ele.
+```
+index.html                 início: apresentação, projetos, sobre
+projetos/
+  osciloscopio/            01 · Osciloscópio — o esqueleto linear do som
+    index.html             a página do projeto
+    img/  vid/             figuras (WebP) e vídeos sem áudio
+    build/                 scripts que geram img/ e vid/
+    dados/                 de onde veio cada imagem (a página não usa)
+```
 
 ## Ver localmente
 
 ```sh
-python3 -m http.server 8080
-# abrir http://localhost:8080
+python3 -m http.server 8080   # e abrir http://localhost:8080
 ```
 
-Também abre direto pelo arquivo (`index.html`). Não há etapa de build: é HTML,
-CSS e um pouco de JavaScript num arquivo só; a única coisa externa é a fonte
-Archivo, do Google Fonts.
+## Acrescentar um projeto
 
-## Estrutura
+1. Criar `projetos/<nome>/index.html` (com as imagens dentro da própria pasta).
+2. No `index.html` do início, copiar o bloco `<a class="project">` do Osciloscópio
+   e trocar o link, a imagem, o vídeo (opcional, toca ao passar o mouse), o número,
+   o título, o ano, a frase e as técnicas.
+3. Na página do projeto, deixar um link `../../` de volta ao início.
 
-- `index.html` — a página inteira
-- `img/` — figuras (WebP)
-- `vid/` — `hero.mp4` e `bandas.mp4`, sem áudio
-- `build/` — scripts que geram `img/` e `vid/`
-- `dados/` — metadados das figuras e da galeria (de onde veio cada imagem); a página não os lê
+## Osciloscópio: gerar as imagens de novo
 
-## Gerar as imagens de novo
-
-`build/` tem os scripts que renderizam as figuras e os vídeos com o próprio
-`oscilo_core`. Eles esperam o repositório `novak-osciloscopio` na pasta ao lado
-(ou o caminho em `OSCILO_ROOT`), com as músicas em `uploads/` e os stems em `stems/`:
+Os scripts usam o `oscilo_core` do repositório `novak-osciloscopio`, esperado na
+pasta ao lado deste repositório (ou no caminho em `OSCILO_ROOT`):
 
 ```sh
-cd build
-../../novak-osciloscopio/.venv/bin/python gerar.py modos quant formas exemplos hero bandas
+cd projetos/osciloscopio/build
+../../../../novak-osciloscopio/.venv/bin/python gerar.py modos quant formas exemplos hero bandas
 ```
 
 ## Publicar
 
-Qualquer hospedagem de arquivos estáticos serve (GitHub Pages, Netlify, Cloudflare
-Pages…): é só servir a pasta raiz.
+Qualquer hospedagem de arquivos estáticos (GitHub Pages, Netlify, Cloudflare Pages):
+servir a pasta raiz.

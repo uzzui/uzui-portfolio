@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osciloscópio · o esqueleto linear do som</title>
+<meta name="description" content="Osciloscópio: uma ideia de uzui para deixar o som desenhar a própria forma. Amostragem, as leituras sweep, x–y e 3D, graves, médios e agudos, aproximação linear e quantização, as regras de preenchimento e o tempo pondo tudo em movimento, em palavras, imagens e fórmulas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b2025;--bg2:#0e282e;--line:#1d3b41;--ink:#ece8f6;--soft:#c9c3e6;--mute:#8fa3a6;
+  --coral:#e8332f;--salmon:#e8a99b;--mustard:#f2c14e;--lime:#7dc242;--emerald:#3db592;--lilac:#c9c3e6}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Archivo",system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
+img,video{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-weight:700;line-height:1.05;margin:0;font-variation-settings:"wdth" 118;letter-spacing:-.01em}
+h1{font-size:clamp(40px,7.4vw,104px);line-height:.95}
+h2{font-size:clamp(30px,4.2vw,52px);max-width:20ch}
+h3{font-size:19px;font-variation-settings:"wdth" 110}
+p{margin:0;max-width:64ch}
+.wrap{max-width:1320px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(56px,9vw,128px);border-top:1px solid var(--line)}
+.lede{font-size:clamp(18px,1.9vw,22px);line-height:1.5;color:var(--soft)}
+.muted{color:var(--mute)}
+.fig{background:#081a1e;border:1px solid var(--line)}
+.cap{font-size:14px;color:var(--mute);margin-top:12px;max-width:60ch}
+figure{margin:0}
+
+/* matemática */
+math{font-size:1.08em;color:var(--ink)}
+math[display=block]{margin:14px 0;overflow-x:auto;overflow-y:hidden;padding-block:4px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:clamp(28px,4vw,48px)}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+.duo>div{padding-top:16px;border-top:2px solid var(--c,var(--line))}
+.duo h3{font-size:15px;font-variation-settings:"wdth" 100;font-weight:600;color:var(--c);margin-bottom:10px}
+.duo p{color:var(--soft);font-size:16px}
+.duo p+p{margin-top:12px}
+.formal{--c:var(--mustard)}
+.plain{--c:var(--emerald)}
+.formal p{font-size:15px}
+
+/* navegação */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+nav b{font-variation-settings:"wdth" 120;font-weight:700;white-space:nowrap}
+nav .scroll{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;flex:1;font-size:15px}
+nav .scroll a{flex:none;text-decoration:none;color:var(--mute);padding:6px 0}
+nav .scroll a:hover,nav .scroll a:focus-visible{color:var(--ink)}
+nav .me{margin-left:auto;white-space:nowrap;text-decoration:none;color:var(--coral);font-weight:600}
+@media(max-width:900px){nav{position:static}}
+
+/* capa */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding-block:clamp(40px,6vw,88px)}
+.hero .ep{font-size:clamp(20px,2.2vw,28px);font-weight:600;color:var(--coral);margin-bottom:18px;font-variation-settings:"wdth" 118}
+.hero .lede{margin-top:28px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:32px;font-size:15px;color:var(--mute)}
+.hero .meta strong{display:block;color:var(--ink);font-size:17px;font-weight:600}
+.hero video{width:100%;aspect-ratio:1;object-fit:cover}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+/* passos */
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,72px);align-items:start}
+.step .txt{display:grid;gap:20px;position:sticky;top:100px}
+.step.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.step.flip .txt{order:2}
+@media(max-width:900px){.step,.step.flip{grid-template-columns:minmax(0,1fr)}.step .txt{position:static}.step.flip .txt{order:0}}
+.facts{display:flex;flex-wrap:wrap;gap:12px 28px;font-size:15px;color:var(--soft)}
+.facts i{font-style:normal;display:inline-block;width:10px;height:10px;margin-right:8px;vertical-align:baseline}
+
+/* três leituras */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:clamp(32px,4vw,56px)}
+.modes>div{display:grid;gap:10px;align-content:start}
+.modes h3{color:var(--mustard)}
+.modes p{font-size:15px;color:var(--soft)}
+.modes figure{position:relative}
+.modes figcaption{position:absolute;left:10px;top:8px;font-size:13px;color:var(--soft)}
+@media(max-width:760px){.modes{grid-template-columns:minmax(0,1fr)}}
+
+/* controles deslizantes */
+.approx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+@media(max-width:900px){.approx{grid-template-columns:minmax(0,1fr)}}
+.readout{display:flex;align-items:baseline;gap:14px;margin-top:20px}
+.readout .n{font-size:clamp(64px,10vw,140px);font-weight:700;line-height:.9;font-variation-settings:"wdth" 125;color:var(--mustard);font-variant-numeric:tabular-nums}
+.ctl{display:grid;gap:10px;margin-top:20px}
+.ctl label{font-size:15px;color:var(--soft);display:flex;justify-content:space-between}
+input[type=range]{width:100%;height:44px;accent-color:var(--coral);background:transparent}
+input[type=range]:focus-visible{outline:2px solid var(--mustard);outline-offset:4px}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+
+/* grades de nós */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:clamp(32px,4vw,56px)}
+.trio h3{margin-top:14px}
+.trio p{font-size:15px;color:var(--mute);margin-top:6px}
+@media(max-width:760px){.trio{grid-template-columns:minmax(0,1fr)}}
+
+/* formas */
+.forms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px) clamp(12px,1.6vw,20px);margin-top:clamp(32px,4vw,56px)}
+.forms h3{font-size:17px;margin-top:12px}
+.forms p{font-size:14px;color:var(--mute);margin-top:4px;line-height:1.5}
+.forms math{font-size:1em;color:var(--soft)}
+.group{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;margin-top:clamp(8px,2vw,24px);padding-top:14px;border-top:1px solid var(--line)}
+.group b{font-size:20px;font-variation-settings:"wdth" 115;color:var(--mustard)}
+.group span{color:var(--mute);font-size:15px}
+@media(max-width:1000px){.forms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.forms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* exemplos no tempo */
+.tgrid{overflow-x:auto;margin-top:clamp(32px,4vw,56px)}
+.tgrid .g{display:grid;grid-template-columns:repeat(6,minmax(96px,1fr));gap:6px;min-width:620px}
+.tgrid .h{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums;padding-bottom:4px;border-bottom:2px solid var(--mustard)}
+.tgrid .h:first-child{color:var(--mustard)}
+footer{border-top:1px solid var(--line);padding-block:40px 56px;color:var(--mute);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Seções">
+  <div class="wrap">
+    <b>osciloscópio</b>
+    <div class="scroll">
+      <a href="#sinal">Sinal</a><a href="#leituras">Sweep, x–y, 3D</a><a href="#bandas">Bandas</a>
+      <a href="#aproximacao">Aproximação</a><a href="#quantizacao">Quantização</a><a href="#forma">Forma</a>
+      <a href="#tempo">Tempo</a>
+    </div>
+    <a class="me" href="../../">← uzui</a>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <div>
+    <p class="ep">osciloscópio</p>
+    <h1>O esqueleto linear do som</h1>
+    <p class="lede">A ideia é não ilustrar o som, e sim deixar que ele se desenhe. Um osciloscópio transforma cada instante em um ponto; o ponto anda e deixa uma linha. Essa linha é reduzida a poucas retas e então ganha cor, grade e volume, sempre presa ao que se ouve. Nada é animado à mão: cada passo é uma operação matemática precisa, e aparece aqui duas vezes, em palavras e imagens, e em fórmulas, para quem quiser conferir.</p>
+    <div class="meta">
+      <div><strong>Ideia e ferramenta</strong>uzui</div>
+      <div><strong>Entrada</strong>qualquer som em dois canais</div>
+      <div><strong>Feito com</strong>Python, numpy e uma mesa de som</div>
+    </div>
+  </div>
+  <video id="hero" src="vid/hero.mp4" poster="img/hero-poster.webp" autoplay muted loop playsinline
+         aria-label="Forma do som preenchida por células triangulares coloridas, mudando devagar com a música"></video>
+</header>
+
+<section class="band" id="sinal">
+  <div class="wrap step">
+    <div class="txt">
+      <h2>Todo som é uma linha que sobe e desce</h2>
+      <p class="lede">O alto-falante empurra e puxa o ar milhares de vezes por segundo. Gravado, esse movimento vira uma lista de números: 44 100 por segundo, em cada canal.</p>
+      <p class="muted">Desenhando esses números no tempo aparece a onda. Aqui são 40 milésimos de segundo de uma música: o grave faz as ondulações largas, os agudos o tremido por cima.</p>
+    </div>
+    <div>
+      <figure><img class="fig" src="img/s1-onda.webp" width="1600" height="800" alt="Forma de onda clara sobre fundo azul-petróleo, com ondulações largas e um tremido fino por cima"></figure>
+      <div class="duo">
+        <div class="plain"><h3>Em palavras</h3><p>Cada canal (esquerdo e direito) é uma fila de números entre −1 e 1, medidos em intervalos iguais. É só isso que o programa recebe: tudo o que vem depois são contas com essas filas.</p></div>
+        <div class="formal"><h3>Na matemática</h3>
+          <p>Amostragem a uma taxa <math><msub><mi>f</mi><mi>s</mi></msub><mo>=</mo><mn>44100</mn></math> Hz:</p>
+          <math display="block"><mi>L</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mi>L</mi><mo stretchy="false">(</mo><mi>n</mi><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"/><mi>R</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mi>R</mi><mo stretchy="false">(</mo><mi>n</mi><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="1em"/><mi>L</mi><mo>,</mo><mi>R</mi><mo>∈</mo><mo stretchy="false">[</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></math>
+          <p>Uma imagem usa uma janela de duração <math><mi>W</mi></math> em torno do instante <math><msub><mi>t</mi><mn>0</mn></msub></math>, ou seja, os índices <math><mi>n</mi><mo>/</mo><msub><mi>f</mi><mi>s</mi></msub><mo>∈</mo><mo stretchy="false">[</mo><msub><mi>t</mi><mn>0</mn></msub><mo>−</mo><mi>W</mi><mo>/</mo><mn>2</mn><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo>+</mo><mi>W</mi><mo>/</mo><mn>2</mn><mo stretchy="false">]</mo></math>. Com <math><mi>W</mi><mo>=</mo><mn>30</mn></math> ms são 1 323 pontos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="leituras">
+  <div class="wrap">
+    <h2>Três jeitos de ler o mesmo sinal: sweep, x–y e 3D</h2>
+    <p class="lede" style="margin-top:20px">A diferença entre os modos é a pergunta que se faz a cada ponto: onde ele vai parar na tela. Em cima, um tom puro (dois senos, um em cada canal), para ver a regra funcionando. Embaixo, o mesmo instante de uma música.</p>
+    <div class="modes" id="modes"></div>
+    <div class="duo">
+      <div class="plain"><h3>Em palavras</h3>
+        <p><b>Parametrizar</b> é descrever um desenho como um movimento: em vez de dizer “é um círculo”, dá-se uma regra que, para cada instante, diz onde a ponta do lápis está. A figura é o rastro que o lápis deixa. Pense num carro visto de cima numa pista: a cada segundo ele está num lugar, e a pista desenhada é o conjunto de todos esses lugares.</p>
+        <p>O osciloscópio faz exatamente isso. O instante é o tempo da música, e a regra é “olhe os números do som agora e use-os como coordenadas”. Os três modos são três regras diferentes para o mesmo movimento. O rastro guarda a forma mas esquece a velocidade: um trecho em que o ponto passou devagar e um em que passou correndo ficam iguais no papel.</p>
+        <p><b>Sweep</b> é o osciloscópio clássico: o ponto anda da esquerda para a direita com o relógio e sobe e desce com o som. Mostra o som no tempo.</p>
+        <p><b>x–y</b> desliga o relógio. Um canal empurra o ponto para os lados, o outro para cima e para baixo. Se os dois canais fazem a mesma coisa, sai uma diagonal; dois tons em proporção simples desenham uma figura fechada, a curva de Lissajous.</p>
+        <p><b>3D</b> devolve o tempo como profundidade: a figura do x–y é puxada para dentro da tela e vista por uma câmera, que pode girar.</p>
+      </div>
+      <div class="formal"><h3>Na matemática</h3>
+        <p>Uma curva parametrizada é uma função <math><mi>γ</mi><mo>:</mo><mi>I</mi><mo>→</mo><msup><mi>ℝ</mi><mi>d</mi></msup></math> de um intervalo <math><mi>I</mi><mo>⊂</mo><mi>ℝ</mi></math>, e o que se vê é o traço <math><mi>γ</mi><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">{</mo><mi>γ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>:</mo><mi>t</mi><mo>∈</mo><mi>I</mi><mo stretchy="false">}</mo></math>. O círculo unitário, por exemplo, é o traço de <math><mi>γ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mo>cos</mo><mi>t</mi><mo>,</mo><mo>sin</mo><mi>t</mi><mo stretchy="false">)</mo></math>, <math><mi>t</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mi>π</mi><mo stretchy="false">)</mo></math>, e também de <math><mi>γ</mi><mo stretchy="false">(</mo><mn>2</mn><mi>t</mi><mo stretchy="false">)</mo></math>, percorrido duas vezes mais rápido: reparametrizações <math><mi>γ</mi><mo>∘</mo><mi>φ</mi></math>, com <math><mi>φ</mi></math> crescente, mudam a velocidade <math><mo stretchy="false">‖</mo><msup><mi>γ</mi><mo>′</mo></msup><mo stretchy="false">‖</mo></math> mas não o traço.</p>
+        <p>O gráfico de uma função <math><mi>s</mi></math> é o caso particular <math><mi>γ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math>: como a primeira coordenada só cresce, cada vertical corta o traço uma vez. Quando a primeira coordenada também oscila, a curva pode voltar, se cruzar e fechar laços, e é isso que separa o sweep do x–y.</p>
+        <p>Cada modo é uma curva parametrizada pelo tempo <math><mi>t</mi></math> na janela, com <math><mi>s</mi><mo>=</mo><mo stretchy="false">(</mo><mi>L</mi><mo>+</mo><mi>R</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></math>:</p>
+        <math display="block"><mtable columnalign="left"><mtr><mtd><msub><mi>γ</mi><mtext>sweep</mtext></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>t</mi><mo>,</mo><mspace width=".3em"/><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><msub><mi>γ</mi><mtext>x–y</mtext></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width=".3em"/><mi>R</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><msub><mi>γ</mi><mtext>3D</mtext></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width=".3em"/><mi>R</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width=".3em"/><mfrac><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>t</mi><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow><mi>W</mi></mfrac><mo stretchy="false">)</mo></mtd></mtr></mtable></math>
+        <p>No tom puro, <math><mi>L</mi><mo>=</mo><mo>sin</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo>·</mo><mn>220</mn><mi>t</mi><mo stretchy="false">)</mo></math> e <math><mi>R</mi><mo>=</mo><mo>sin</mo><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo>·</mo><mn>330</mn><mi>t</mi><mo>+</mo><mi>π</mi><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo></math>: a razão 2 : 3 fecha a curva a cada <math><mn>1</mn><mo>/</mo><mn>110</mn></math> s.</p>
+        <p>O x–y aceita outros pares: <math><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mi>s</mi><mo stretchy="false">(</mo><mi>t</mi><mo>+</mo><mi>τ</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></math> (atraso), <math><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>ℋ</mi><mo stretchy="false">[</mo><mi>s</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo></math> (transformada de Hilbert, que gira cada frequência 90°), <math><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>α</mi><mi>s</mi><mo>+</mo><mi>β</mi><msup><mi>s</mi><mo>′</mo></msup><mo stretchy="false">)</mo></math> (derivada). No 3D, a câmera aplica uma rotação <math><mi>R</mi><mo stretchy="false">(</mo><mtext>giro</mtext><mo>,</mo><mtext>inclinação</mtext><mo stretchy="false">)</mo></math> e a perspectiva</p>
+        <math display="block"><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false">)</mo><mo>↦</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><mi>k</mi><mi>z</mi></mrow></mfrac><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mo>,</mo></math>
+        <p>em que <math><mi>k</mi></math> é a força da perspectiva: o que está perto (<math><mi>z</mi></math> maior) cresce.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="bandas">
+  <div class="wrap">
+    <div class="step">
+      <div class="txt">
+        <h2>Graves, médios e agudos viram três linhas</h2>
+        <p class="lede">Filtros separam o som em faixas de frequência: abaixo de 200 Hz, entre 200 Hz e 2,5 kHz e acima. Cada faixa desenha a sua própria geometria, no mesmo instante.</p>
+        <div class="facts">
+          <span><i style="background:var(--coral)"></i>graves · bumbo e baixo</span>
+          <span><i style="background:var(--emerald)"></i>médios · teclas, voz, caixa</span>
+          <span><i style="background:var(--lilac)"></i>agudos · chimbal e brilho</span>
+        </div>
+      </div>
+      <figure>
+        <video src="vid/bandas.mp4" poster="img/s3-bandas.webp" class="fig" autoplay muted loop playsinline width="1280" height="640"
+               aria-label="Três ondas quantizadas, coral, esmeralda e lilás, com faixas coloridas abaixo de cada uma, andando devagar com a música"></video>
+      </figure>
+    </div>
+    <div class="duo">
+      <div class="plain"><h3>Em palavras</h3>
+        <p>Um filtro é uma peneira de frequências: deixa passar as vibrações lentas (graves), as do meio ou as rápidas (agudos). As três partes somadas dão de volta quase todo o som.</p>
+        <p>Além da forma, o programa mede quanto cada banda está forte agora. Esse número sobe depressa quando o bumbo bate e desce devagar, como o ponteiro de um VU, e pode empurrar qualquer controle: zoom, profundidade, pontas.</p>
+      </div>
+      <div class="formal"><h3>Na matemática</h3>
+        <p>Filtros Butterworth de 4ª ordem, aplicados para frente e para trás (fase zero). O passa-baixas de corte <math><msub><mi>f</mi><mi>c</mi></msub></math>:</p>
+        <math display="block"><msup><mrow><mo stretchy="false">|</mo><mi>H</mi><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><mi>f</mi><mo>/</mo><msub><mi>f</mi><mi>c</mi></msub><mo stretchy="false">)</mo></mrow><mn>8</mn></msup></mrow></mfrac></math>
+        <p>O nível de cada banda é o RMS em quadros de 5 ms, <math><msub><mi>r</mi><mi>k</mi></msub></math>, seguido por um envelope de ataque rápido e soltura lenta:</p>
+        <math display="block"><msub><mi>e</mi><mi>k</mi></msub><mo>=</mo><mi>κ</mi><msub><mi>e</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>κ</mi><mo stretchy="false">)</mo><msub><mi>r</mi><mi>k</mi></msub><mo>,</mo><mspace width="1em"/><mi>κ</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>5</mn><mtext>&#160;ms</mtext><mo>/</mo><mi>τ</mi></mrow></msup><mo>,</mo><mspace width="1em"/><mi>τ</mi><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left"><mtr><mtd><mn>10</mn><mtext>&#160;ms se&#160;</mtext><msub><mi>r</mi><mi>k</mi></msub><mo>&gt;</mo><msub><mi>e</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mtd></mtr><mtr><mtd><mn>150</mn><mtext>&#160;ms senão</mtext></mtd></mtr></mtable></mrow></math>
+        <p>O “pulso” é quanto o envelope, em dB, passou da própria média recente <math><msub><mi>b</mi><mi>k</mi></msub></math>, normalizado e limitado a [0, 1]; um parâmetro <math><mi>θ</mi></math> recebe <math><mi>θ</mi><mo>=</mo><msub><mi>θ</mi><mn>0</mn></msub><mo>+</mo><mi>a</mi><mo>·</mo><msub><mi>p</mi><mi>k</mi></msub></math>:</p>
+        <math display="block"><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mo>clip</mo><mrow><mo>(</mo><mfrac><mrow><mn>20</mn><msub><mo>log</mo><mn>10</mn></msub><msub><mi>e</mi><mi>k</mi></msub><mo>−</mo><msub><mi>b</mi><mi>k</mi></msub></mrow><mrow><mn>6</mn><mtext>&#160;dB</mtext></mrow></mfrac><mo>,</mo><mspace width=".3em"/><mn>0</mn><mo>,</mo><mspace width=".3em"/><mn>1</mn><mo>)</mo></mrow></math>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="aproximacao">
+  <div class="wrap">
+    <div class="approx">
+      <figure><img id="apx" class="fig" src="img/s4-aprox-00.webp" width="900" height="900" alt="Uma volta da forma do som, da curva completa a uma poligonal de 7 vértices ajustada a ela"></figure>
+      <div>
+        <h2>Aproximar é escolher o que guardar</h2>
+        <p class="lede" style="margin-top:20px">A curva tem dezenas ou centenas de pontos. A aproximação linear troca todos eles por poucas retas, posicionadas para ficar o mais perto possível da curva inteira, como quem desenha um esboço por cima de uma fotografia.</p>
+        <div class="readout"><span class="n" id="vx">89</span><span class="muted">vértices</span></div>
+        <div class="ctl">
+          <label for="lam"><span>linearização λ</span><span id="lv">0,0</span></label>
+          <input id="lam" type="range" min="0" max="10" step="1" value="0" aria-describedby="lam-help">
+          <div class="ticks"><span>a curva</span><span>o esqueleto</span></div>
+        </div>
+        <p class="muted" id="lam-help" style="margin-top:20px">Arraste: de 89 pontos a 7. A linha clara é o som; a amarela, a aproximação. Repare que os vértices amarelos saem de cima da curva: cortam por dentro e por fora para ficar perto dela em média.</p>
+      </div>
+    </div>
+    <div class="duo">
+      <div class="plain"><h3>Em palavras</h3>
+        <p>Imagine uma linha de arame com 7 dobradiças, e cada ponto da curva preso ao arame por um elástico. Solte o arame: os elásticos puxam as dobradiças até tudo parar. Essa posição de equilíbrio é a aproximação.</p>
+        <p>Como a força de um elástico cresce com o quanto ele estica, nenhum ponto consegue puxar o arame sozinho: a linha fica num meio-termo que agrada a curva inteira. É a mesma ideia da reta que passa “no meio” de pontos espalhados num gráfico, só que com várias retas emendadas.</p>
+      </div>
+      <div class="formal"><h3>Na matemática</h3>
+        <p>Mínimos quadrados com nós fixos. A curva são os pontos <math><msub><mi>p</mi><mn>0</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>p</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub></math>; a poligonal tem vértices <math><msub><mi>V</mi><mn>0</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>V</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msub></math> presos aos índices <math><msub><mi>u</mi><mn>0</mn></msub><mo>&lt;</mo><mo>⋯</mo><mo>&lt;</mo><msub><mi>u</mi><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></msub></math>. A amostra <math><mi>j</mi></math>, entre <math><msub><mi>u</mi><mi>s</mi></msub></math> e <math><msub><mi>u</mi><mrow><mi>s</mi><mo>+</mo><mn>1</mn></mrow></msub></math>, corresponde ao ponto da poligonal</p>
+        <math display="block"><mover><mi>p</mi><mo>~</mo></mover><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">)</mo><msub><mi>V</mi><mi>s</mi></msub><mo>+</mo><msub><mi>w</mi><mi>j</mi></msub><msub><mi>V</mi><mrow><mi>s</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="1em"/><msub><mi>w</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><mi>j</mi><mo>−</mo><msub><mi>u</mi><mi>s</mi></msub></mrow><mrow><msub><mi>u</mi><mrow><mi>s</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>u</mi><mi>s</mi></msub></mrow></mfrac></math>
+        <p>e os vértices são os que minimizam a soma dos quadrados das distâncias (a energia dos elásticos):</p>
+        <math display="block"><mi>E</mi><mo stretchy="false">(</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mrow><mo>‖</mo><msub><mi>p</mi><mi>j</mi></msub><mo>−</mo><mover><mi>p</mi><mo>~</mo></mover><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo><mo>‖</mo></mrow><mn>2</mn></msup><mo>,</mo><mspace width="1em"/><mo>∇</mo><mi>E</mi><mo>=</mo><mn>0</mn><mspace width=".4em"/><mo>⇔</mo><mspace width=".4em"/><mi>A</mi><mi>V</mi><mo>=</mo><mi>b</mi></math>
+        <p><math><mi>E</mi></math> é quadrática em <math><mi>V</mi></math>, então o mínimo é a solução de um sistema linear. Cada amostra só toca os dois vértices vizinhos, por isso <math><mi>A</mi></math> é tridiagonal e o sistema se resolve em <math><mi>O</mi><mo stretchy="false">(</mo><mi>K</mi><mo stretchy="false">)</mo></math>. O controle λ ∈ [0, 1] escolhe quantos vértices usar, interpolando geometricamente entre <math><mi>n</mi></math> e o alvo <math><msub><mi>K</mi><mn>1</mn></msub></math>:</p>
+        <math display="block"><mi>K</mi><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>n</mi><mrow><mn>1</mn><mo>−</mo><mi>λ</mi></mrow></msup><mspace width=".2em"/><msubsup><mi>K</mi><mn>1</mn><mi>λ</mi></msubsup><mo>,</mo><mspace width="1em"/><mi>K</mi><mo stretchy="false">(</mo><mn>0,5</mn><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mn>89</mn><mo>·</mo><mn>7</mn></mrow></msqrt><mo>≈</mo><mn>25</mn></math>
+        <p>O programa tem outros métodos: Ramer–Douglas–Peucker (guarda os pontos da própria curva, sempre o mais distante da reta atual), reamostragem uniforme no índice ou no comprimento de arco, e seleção dos vértices de maior ângulo. Nos mínimos quadrados, os índices <math><msub><mi>u</mi><mi>s</mi></msub></math> vêm do Ramer–Douglas–Peucker e só as posições são ajustadas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="quantizacao">
+  <div class="wrap">
+    <div class="approx">
+      <div>
+        <h2>Quantizar é prender os vértices numa grade</h2>
+        <p class="lede" style="margin-top:20px">Depois de escolher os vértices, cada um é empurrado para o cruzamento mais próximo de uma grade. Com poucos níveis, as diagonais viram degraus e a onda vira circuito.</p>
+        <div class="readout"><span class="n" id="qn">sem</span><span class="muted" id="qnl">quantização</span></div>
+        <div class="ctl">
+          <label for="qz"><span>níveis N por eixo</span><span id="qd">Δ = —</span></label>
+          <input id="qz" type="range" min="0" max="5" step="1" value="0" aria-describedby="qz-help">
+          <div class="ticks"><span>livre</span><span>3 níveis</span></div>
+        </div>
+        <p class="muted" id="qz-help" style="margin-top:20px">A onda clara é o som; a amarela, os 48 vértices escolhidos, depois de presos à grade. A grade desenhada é exatamente a dos níveis.</p>
+      </div>
+      <figure><img id="qimg" class="fig" src="img/q-0.webp" width="900" height="900" alt="Onda aproximada por 48 vértices, presos a uma grade cada vez mais grossa"></figure>
+    </div>
+    <div class="duo">
+      <div class="plain"><h3>Em palavras</h3>
+        <p>É como arredondar: 0,37 com uma casa decimal vira 0,4. Aqui se arredonda a posição de cada vértice, na horizontal e na vertical, para a linha mais próxima de uma grade com N linhas entre −1 e 1.</p>
+        <p>Quanto menos linhas, maior o salto entre elas e mais a forma se parece com um desenho técnico. Nenhum vértice anda mais que meio passo da grade.</p>
+      </div>
+      <div class="formal"><h3>Na matemática</h3>
+        <p>Com <math><mi>N</mi></math> níveis em [−1, 1], o passo é <math><mi>Δ</mi><mo>=</mo><mn>2</mn><mo>/</mo><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></math> e cada coordenada <math><mi>v</mi></math> de cada vértice vai para</p>
+        <math display="block"><mi>q</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mi>Δ</mi><mo>·</mo><mo>round</mo><mrow><mo>(</mo><mfrac><mrow><mi>v</mi><mo>+</mo><mn>1</mn></mrow><mi>Δ</mi></mfrac><mo>)</mo></mrow><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="1em"/><mo stretchy="false">|</mo><mi>q</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><mi>v</mi><mo stretchy="false">|</mo><mo>≤</mo><mfrac><mi>Δ</mi><mn>2</mn></mfrac></math>
+        <p>Junto com a linearização, o vértice anda só uma fração do caminho: <math><mi>v</mi><mo>+</mo><mi>λ</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><mi>v</mi><mo stretchy="false">)</mo></math>. Em vez dos níveis, o alvo pode ser o nó mais próximo de uma grade fixa <math><mi>Λ</mi></math>:</p>
+        <math display="block"><msub><mi>q</mi><mi>Λ</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo movablelimits="false">arg min</mo><mrow><mi>g</mi><mo>∈</mo><mi>Λ</mi></mrow></munder><mo>‖</mo><mi>g</mi><mo>−</mo><mi>v</mi><mo>‖</mo><mo>,</mo><mspace width="1em"/><msub><mi>Λ</mi><mtext>tri</mtext></msub><mo>=</mo><mo stretchy="false">{</mo><mi>a</mi><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>+</mo><mi>b</mi><mo stretchy="false">(</mo><mfrac><mi>s</mi><mn>2</mn></mfrac><mo>,</mo><mfrac><mrow><msqrt><mn>3</mn></msqrt><mspace width=".1em"/><mi>s</mi></mrow><mn>2</mn></mfrac><mo stretchy="false">)</mo><mo>:</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>∈</mo><mi>ℤ</mi><mo stretchy="false">}</mo></math>
+      </div>
+    </div>
+    <div class="trio">
+      <figure><img class="fig" src="img/q-lat-square.webp" width="640" height="640" alt="Polígono amarelo com os vértices presos aos nós de uma grade quadrada" loading="lazy">
+        <h3>Grade quadrada</h3><p>Nós em <math><mi>s</mi><msup><mi>ℤ</mi><mn>2</mn></msup></math>: só ângulos de 45° e 90° entre nós vizinhos.</p></figure>
+      <figure><img class="fig" src="img/q-lat-triangular.webp" width="640" height="640" alt="Polígono amarelo com os vértices presos aos nós de uma grade triangular" loading="lazy">
+        <h3>Grade triangular</h3><p>Nós na rede <math><msub><mi>Λ</mi><mtext>tri</mtext></msub></math>: as arestas preferem 60° e 120°.</p></figure>
+      <figure><img class="fig" src="img/q-lat-bisect.webp" width="640" height="640" alt="Polígono amarelo com os vértices presos aos nós de um mosaico de triângulos retângulos" loading="lazy">
+        <h3>Mosaico de bisseção</h3><p>Nós de triângulos retângulos de tamanhos variados: a grade é mais fina onde foi mais dividida.</p></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="forma">
+  <div class="wrap">
+    <h2>A forma ganha corpo</h2>
+    <p class="lede" style="margin-top:20px">O esqueleto é um polígono. Daqui em diante, cada preenchimento é uma regra para pintar a partir dele: dividir em triângulos, repetir em escala, prender a uma grade fixa, levantar em relevo. As 22 regras do programa, todas no mesmo instante de som.</p>
+    <div class="forms" id="forms"></div>
+  </div>
+</section>
+
+<section class="band" id="tempo">
+  <div class="wrap">
+    <div class="step">
+      <div class="txt">
+        <h2>O tempo põe tudo em movimento</h2>
+      </div>
+      <p class="lede">Uma imagem é uma função do instante: <math><mi>F</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo></math>. Um vídeo é a mesma regra aplicada a <math><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><mspace width=".2em"/><msub><mi>t</mi><mn>0</mn></msub><mo>+</mo><mi>Δ</mi><mi>t</mi><mo>,</mo><mspace width=".2em"/><msub><mi>t</mi><mn>0</mn></msub><mo>+</mo><mn>2</mn><mi>Δ</mi><mi>t</mi><mo>,</mo><mo>…</mo></math> Cada linha abaixo é um estado do programa; cada coluna, 0,15 s depois da anterior.</p>
+    </div>
+    <div class="tgrid"><div class="g" id="tgrid"></div></div>
+    <div class="duo">
+      <div class="plain"><h3>Em palavras</h3>
+        <p>A regra de cada linha não muda; o que muda é o pedaço de música que entra nela. Por isso a mesma linha pode inchar, encolher, abrir buracos ou trocar de cor sem que nada seja animado à mão.</p>
+        <p>Para a imagem não tremer a cada quadro, a “fluidez” lê o som só em alguns instantes espaçados e passa de um para o outro suavemente, como um desenhista que faz os quadros-chave e preenche os intermediários.</p>
+      </div>
+      <div class="formal"><h3>Na matemática</h3>
+        <p>A fluidez <math><mi>φ</mi></math> lê o sinal em quadros-chave espaçados de <math><mi>h</mi><mo>=</mo><msup><mi>φ</mi><mn>2</mn></msup></math> s e interpola entre eles com pesos de Catmull–Rom, com <math><mi>u</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo>−</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mi>h</mi></math>:</p>
+        <math display="block"><mi>x</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow><mn>2</mn></munderover><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mspace width=".2em"/><msub><mi>x</mi><mrow><mi>k</mi><mo>+</mo><mi>j</mi></mrow></msub><mo>,</mo><mspace width="1em"/><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>w</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn></math>
+        <p>Os parâmetros também andam com o tempo: graves, médios e agudos entram como <math><mi>θ</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>θ</mi><mn>0</mn></msub><mo>+</mo><mi>a</mi><mspace width=".1em"/><mi>p</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo></math>, e nas camadas 3D o quadro <math><mi>k</mi></math> passos atrás guarda só <math><mi>K</mi><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>μ</mi><mo stretchy="false">)</mo></mrow><mi>k</mi></msup></math> vértices: o passado simplifica.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>osciloscópio · ideia e ferramenta por <a href="../../">uzui</a></span>
+    <a href="https://www.instagram.com/uzui__/">@uzui__</a>
+  </div>
+</footer>
+
+<script>
+{
+  const M = (s) => `<math>${s}</math>`;
+  const mi = (s) => `<mi>${s}</mi>`, mo = (s) => `<mo>${s}</mo>`, mn = (s) => `<mn>${s}</mn>`;
+  const sub = (a, b) => `<msub>${a}${b}</msub>`;
+
+  // três leituras
+  const modes = [
+    {k: 'sweep', t: 'Sweep', f: M(`${mo('(')}${mi('t')}${mo(',')}${mi('s')}${mo('(')}${mi('t')}${mo(')')}${mo(')')}`), d: 'o tempo na horizontal'},
+    {k: 'xy', t: 'x–y', f: M(`${mo('(')}${mi('L')}${mo('(')}${mi('t')}${mo(')')}${mo(',')}${mi('R')}${mo('(')}${mi('t')}${mo(')')}${mo(')')}`), d: 'um canal contra o outro'},
+    {k: '3d', t: '3D', f: M(`${mo('(')}${mi('L')}${mo(',')}${mi('R')}${mo(',')}${mi('t')}${mo(')')}`), d: 'o tempo como profundidade'}
+  ];
+  document.getElementById('modes').innerHTML = modes.map((m) =>
+    `<div><h3>${m.t}</h3><p>${m.f} · ${m.d}</p>` +
+    `<figure><img class="fig" src="img/m-${m.k}-tom.webp" width="640" height="640" alt="${m.t} de um tom puro" loading="lazy"><figcaption>tom puro</figcaption></figure>` +
+    `<figure><img class="fig" src="img/m-${m.k}-mus.webp" width="640" height="640" alt="${m.t} de uma música" loading="lazy"><figcaption>música</figcaption></figure></div>`).join('');
+
+  // aproximação
+  const counts = [89, 69, 54, 42, 32, 25, 19, 15, 12, 9, 7];
+  const frames = counts.map((_, i) => `img/s4-aprox-${String(i).padStart(2, '0')}.webp`);
+  frames.forEach((src) => { const im = new Image(); im.src = src; });
+  const lam = document.getElementById('lam'), apx = document.getElementById('apx');
+  const vx = document.getElementById('vx'), lv = document.getElementById('lv');
+  lam.addEventListener('input', () => {
+    const i = Number(lam.value);
+    apx.src = frames[i];
+    vx.textContent = counts[i];
+    lv.textContent = (i / 10).toFixed(1).replace('.', ',');
+  });
+
+  // quantização
+  const levels = [0, 33, 17, 9, 5, 3];
+  levels.forEach((_, i) => { const im = new Image(); im.src = `img/q-${i}.webp`; });
+  const qz = document.getElementById('qz'), qimg = document.getElementById('qimg');
+  const qn = document.getElementById('qn'), qnl = document.getElementById('qnl'), qd = document.getElementById('qd');
+  qz.addEventListener('input', () => {
+    const i = Number(qz.value), n = levels[i];
+    qimg.src = `img/q-${i}.webp`;
+    qn.textContent = n ? n : 'sem';
+    qnl.textContent = n ? 'níveis' : 'quantização';
+    qd.textContent = n ? `Δ = 2/${n - 1} ≈ ${(2 / (n - 1)).toFixed(3).replace('.', ',')}` : 'Δ = —';
+  });
+
+  // formas
+  const f = (k, t, d) => ({k, t, d});
+  const forms = [
+    {g: 'Polígono', s: 'o esqueleto, aberto ou fechado'},
+    f('contorno', 'Contorno', 'Só as arestas do polígono fechado v₀ → v₁ → … → v₀.'),
+    f('chapado', 'Chapado', 'O interior numa cor só, pela regra par-ímpar: um ponto está dentro se uma semirreta a partir dele cruza a borda um número ímpar de vezes.'),
+    f('facetas', 'Facetas', 'Triângulos (c, vᵢ, vᵢ₊₁) do centro c a cada aresta, pintados pela direção da normal.'),
+    f('facetas-tons', 'Facetas em tons', 'As mesmas facetas, com tons claros e escuros de uma cor só.'),
+    {g: 'Repetição', s: 'a mesma curva lida várias vezes'},
+    f('ecos', 'Ecos concêntricos', 'Cópias c + kʲ(v − c), j = 0…J, cada uma 74% da anterior: uma homotetia repetida.'),
+    f('rosacea', 'Rosácea em ecos', 'Ecos de outra curva: o espectro do som em coordenadas polares, uma volta pelas frequências.'),
+    f('aprox', 'Níveis de aproximação', 'Leituras com K, K/2, K/4… vértices, empilhadas: onde as cores aparecem, as leituras discordam.'),
+    f('residuo', 'Resíduo', 'A região entre a curva e o esqueleto, hachurada: exatamente o que a aproximação jogou fora.'),
+    {g: 'Grade fixa', s: 'a forma presa a uma malha que não se move'},
+    f('faixas-grade', 'Faixas até a grade', 'Cada aresta [a, b] desce até os nós mais próximos g(a), g(b): o quadrilátero (a, b, g(b), g(a)).'),
+    f('celulas', 'Células quadradas', 'As células de lado s cujo centro cai dentro da forma (o mesmo teste par-ímpar).'),
+    f('mosaico-tri', 'Mosaico triangular', 'O mesmo teste numa malha de triângulos equiláteros.'),
+    f('bissecao', 'Mosaico de bisseção', 'Cada quadrado vira dois triângulos retângulos; cada um se divide pela altura da hipotenusa, com probabilidade ρ, até L vezes.'),
+    f('refinado', 'Refinado na curva', 'A bisseção ganha níveis extras só onde a linha passa perto: mais detalhe na borda.'),
+    f('truchet', 'Truchet', 'Cada quadrado cortado por uma das duas diagonais, sorteada uma vez e fixa em todos os quadros.'),
+    {g: 'Profundidade', s: 'o polígono levantado no espaço'},
+    f('cordilheira', 'Cordilheira', 'Quadros de sweep de instantes t₀ − kΔ empilhados em profundidade; cada um esconde o que está atrás.'),
+    f('fatias', 'Fatias coloridas', 'O mesmo empilhamento com quadros x–y chapados.'),
+    f('mola', 'Mola em fita', 'Uma fita entre a curva 3D e o eixo z, sombreada pela luz de cada faceta.'),
+    f('fita-chao', 'Fita na grade do chão', 'A fita desce até os nós da grade fixa desenhada no chão.'),
+    f('paineis', 'Painéis no chão', 'Painéis verticais da curva até o chão, cada um com a cor da sua direção.'),
+    f('piramides', 'Pirâmides', 'Cada célula é a base de uma pirâmide; o topo sobe com h = H · max(0, 1 − d/r), em que d é a distância à linha.'),
+    f('memoria', 'Memória', 'Camadas do passado com K(1 − μ)ᵏ vértices: quanto mais antigo, mais simples.'),
+    f('sweep-pintado', 'Sweep pintado', 'Uma faixa de espessura fixa abaixo de cada banda, semitransparente: onde se cruzam, as cores se misturam.')
+  ];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  document.getElementById('forms').innerHTML = forms.map((x) => x.g
+    ? `<div class="group"><b>${esc(x.g)}</b><span>${esc(x.s)}</span></div>`
+    : `<figure><img class="fig" src="img/f-${x.k}.webp" width="640" height="640" alt="${esc(x.t)}" loading="lazy"><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p></figure>`).join('');
+
+  // exemplos no tempo: uma linha por estado, uma coluna por instante
+  const rows = 7, cols = 6, dt = 0.15;
+  const head = Array.from({length: cols}, (_, k) => `<div class="h">${k ? '+' + (k * dt).toFixed(2).replace('.', ',') + ' s' : 't₀'}</div>`).join('');
+  let cells = '';
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++)
+    cells += `<img class="fig" src="img/e-${r}-${k}.webp" width="480" height="480" alt="Exemplo ${r + 1}, ${k ? (k * dt).toFixed(2) + ' s depois' : 'instante inicial'}" loading="lazy">`;
+  document.getElementById('tgrid').innerHTML = head + cells;
+
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const v of document.querySelectorAll('video')) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+  }
+}
+</script>
+</body>
+</html>
