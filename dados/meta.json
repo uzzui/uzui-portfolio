@@ -1,0 +1,147 @@
+{
+ "counts": [
+  805,
+  464,
+  307,
+  209,
+  133,
+  85,
+  54,
+  35,
+  22,
+  14,
+  9
+ ],
+ "gal": [
+  {
+   "id": 4,
+   "w": 1200,
+   "h": 1200,
+   "track": "Nvk_dub_003.aif",
+   "created": "2026-09-26",
+   "mode": "sweep",
+   "fill": "none",
+   "z": "time"
+  },
+  {
+   "id": 10,
+   "w": 1200,
+   "h": 1200,
+   "track": "NVK_ELECTRO_DUB.aif",
+   "created": "2026-10-05",
+   "mode": "3d",
+   "fill": "none",
+   "z": "embed"
+  },
+  {
+   "id": 13,
+   "w": 675,
+   "h": 1200,
+   "track": "NVK_DUB_002_NEW.aif",
+   "created": "2026-10-05",
+   "mode": "3d",
+   "fill": "none",
+   "z": "layers_xy"
+  },
+  {
+   "id": 20,
+   "w": 1200,
+   "h": 1200,
+   "track": "Nvk Seraff Dub",
+   "created": "2026-11-08",
+   "mode": "xy",
+   "fill": "none",
+   "z": "time"
+  },
+  {
+   "id": 23,
+   "w": 1200,
+   "h": 1200,
+   "track": "Nvk Seraff Dub",
+   "created": "2026-11-08",
+   "mode": "3d",
+   "fill": "none",
+   "z": "embed"
+  },
+  {
+   "id": 25,
+   "w": 1200,
+   "h": 1200,
+   "track": "electro dub",
+   "created": "2026-11-08",
+   "mode": "xy",
+   "fill": "echoes",
+   "z": "time"
+  },
+  {
+   "id": 39,
+   "w": 1200,
+   "h": 1200,
+   "track": "NVK_Dub_001_Master.aif",
+   "created": "2026-11-10",
+   "mode": "xy",
+   "fill": "lattice_cells",
+   "z": "time"
+  },
+  {
+   "id": 43,
+   "w": 1200,
+   "h": 1200,
+   "track": "NVK_ELECTRO_DUB.aif",
+   "created": "2026-11-10",
+   "mode": "xy",
+   "fill": "lattice_cells",
+   "z": "time"
+  },
+  {
+   "id": 48,
+   "w": 1200,
+   "h": 1200,
+   "track": "NVK_Dub_001_Master.aif",
+   "created": "2026-11-10",
+   "mode": "xy",
+   "fill": "lattice_cells",
+   "z": "time"
+  },
+  {
+   "id": 49,
+   "w": 1200,
+   "h": 1200,
+   "track": "Nvk_dub_003.aif",
+   "created": "2026-11-11",
+   "mode": "3d",
+   "fill": "lattice",
+   "z": "layers_xy"
+  },
+  {
+   "id": 58,
+   "w": 1200,
+   "h": 1200,
+   "track": "nvk_seraff_.aif",
+   "created": "2026-12-02",
+   "mode": "3d",
+   "fill": "none",
+   "z": "embed"
+  },
+  {
+   "id": 63,
+   "w": 675,
+   "h": 1200,
+   "track": "NVK_DUB_002_NEW.aif",
+   "created": "2026-12-11",
+   "mode": "xy",
+   "fill": "lattice_cells",
+   "z": "time"
+  },
+  {
+   "id": 64,
+   "w": 675,
+   "h": 1200,
+   "track": "NVK_DUB_002_NEW.aif",
+   "created": "2026-12-11",
+   "mode": "xy",
+   "fill": "lattice_cells",
+   "z": "time"
+  }
+ ]
+}
