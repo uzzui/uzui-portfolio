@@ -24,7 +24,19 @@ Archivo, do Google Fonts.
 - `index.html` — a página inteira
 - `img/` — figuras (WebP)
 - `vid/` — `hero.mp4` e `bandas.mp4`, sem áudio
+- `build/` — scripts que geram `img/` e `vid/`
 - `dados/` — metadados das figuras e da galeria (de onde veio cada imagem); a página não os lê
+
+## Gerar as imagens de novo
+
+`build/` tem os scripts que renderizam as figuras e os vídeos com o próprio
+`oscilo_core`. Eles esperam o repositório `novak-osciloscopio` na pasta ao lado
+(ou o caminho em `OSCILO_ROOT`), com as músicas em `uploads/` e os stems em `stems/`:
+
+```sh
+cd build
+../../novak-osciloscopio/.venv/bin/python gerar.py modos quant formas exemplos hero bandas
+```
 
 ## Publicar
 
