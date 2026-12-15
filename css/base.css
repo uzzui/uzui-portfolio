@@ -1,0 +1,15 @@
+/* Base comum a todas as páginas. Cada página define as próprias cores
+   (--bg, --ink, …) e, se quiser, a largura máxima em --wrap. */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo",system-ui,sans-serif;font-variation-settings:"wdth" 100}
+a{color:inherit}
+img,video{display:block;max-width:100%;height:auto}
+p{margin:0}
+.wrap{max-width:var(--wrap,1440px);margin:0 auto;padding-inline:max(16px,4vw)}
+
+/* Faixa que rola para o lado: some na borda direita enquanto ainda há o que ver.
+   O script marca .no-fim quando ainda não chegou ao fim. */
+.rola{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rola::-webkit-scrollbar{display:none}
+.rola.no-fim{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}

@@ -1,0 +1,4 @@
+# Só o site vai para o ar: scripts e dados de origem ficam no repositório.
+README.md
+projetos/*/build
+projetos/*/dados
